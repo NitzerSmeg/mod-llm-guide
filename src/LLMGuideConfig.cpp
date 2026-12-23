@@ -16,6 +16,7 @@ LLMGuideConfig* LLMGuideConfig::instance()
 void LLMGuideConfig::LoadConfig()
 {
     _enabled = sConfigMgr->GetOption<bool>("LLMGuide.Enable", false);
+    _autoWaypointEnabled = sConfigMgr->GetOption<bool>("LLMGuide.AutoWaypoint", true);
     _cooldownSeconds = sConfigMgr->GetOption<uint32>("LLMGuide.CooldownSeconds", 10);
     _pollIntervalMs = sConfigMgr->GetOption<uint32>("LLMGuide.PollIntervalMs", 1000);
     _maxResponseLength = sConfigMgr->GetOption<uint32>("LLMGuide.MaxResponseLength", 800);
@@ -28,6 +29,7 @@ void LLMGuideConfig::LoadConfig()
         LOG_INFO("module", ">> LLM Guide module loaded");
         LOG_INFO("module", "   Cooldown: {} seconds", _cooldownSeconds);
         LOG_INFO("module", "   Poll interval: {} ms", _pollIntervalMs);
+        LOG_INFO("module", "   TomTom auto-waypoints: {}", _autoWaypointEnabled ? "enabled" : "disabled");
     }
     else
     {
