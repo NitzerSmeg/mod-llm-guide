@@ -107,6 +107,16 @@ Ask "where can I learn cooking?" and the guide shows the nearest trainer first, 
 ### Knows Your Character
 The guide reads your character's live state: level, race, class, zone, gold, professions, gear, and quest log. Ask "what quests can I do here?" and it filters by your level, class, and faction. Ask "where should I train mining?" and it knows your current skill level.
 
+### TomTom Waypoints (3.3.5a)
+
+The optional companion addon in `client-addon/LLMGuideTomTom` automatically
+sets a TomTom waypoint when Azeroth Guide recommends a primary NPC destination
+with coordinates verified by a game-database lookup. It supports destinations
+on other maps and replaces the previous Azeroth Guide waypoint. Install the
+client addon and keep `LLMGuide.AutoWaypoint = 1` (the default); set it to
+`0` in the server configuration to disable automatic waypoint creation.
+TomTom must also be installed on the client.
+
 ### Clickable Links
 Every item, quest, spell, and NPC name in responses becomes a proper in-game hyperlink. Hover for tooltips, click to inspect, just like links from real players.
 
