@@ -1,0 +1,20 @@
+name: Waypoint marker tests
+
+on:
+  push:
+    branches:
+      - feature/tomtom-auto-waypoints
+  workflow_dispatch:
+
+jobs:
+  waypoint-marker-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run waypoint marker tests
+        run: python -m unittest tools.tests.test_waypoint_markers -v
