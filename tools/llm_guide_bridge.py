@@ -892,6 +892,9 @@ class LLMBridge:
         return "".join([self.system_prompt, ANSWER_RULES,
                  '\n\nPLAYER-FACING STYLE FOR EVERY TOPIC: Be brief and useful. '
                  f'Aim for at most {self.answer_target_words} words by default. '
+                 'When a game-data lookup result contains an exact [[agwaypoint:MAP:X:Y:NAME]] marker, '
+                 'copy the marker unchanged for the single primary destination you recommend. '
+                 'Do not invent, edit, or combine marker values; omit it if no exact marker exists. '
                  'Answer the immediate question in a short plain paragraph; '
                  'do not be exhaustive. Give the useful conclusion or next '
                  'action first. Select a few relevant examples instead of '
