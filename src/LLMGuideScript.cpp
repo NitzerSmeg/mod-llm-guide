@@ -1998,15 +1998,17 @@ private:
                     if (first != std::string::npos && second != std::string::npos &&
                         third != std::string::npos)
                     {
-                        uint32 mapId = static_cast<uint32>(std::stoul(payload.substr(0, first)));
+                        unsigned long parsedMapId = std::stoul(payload.substr(0, first));
                         float x = std::stof(payload.substr(first + 1, second - first - 1));
                         float y = std::stof(payload.substr(second + 1, third - second - 1));
                         std::string title = payload.substr(third + 1);
 
-                        if (mapId <= 10000 && std::isfinite(x) && std::isfinite(y) &&
+                        if (parsedMapId <= 10000 && std::isfinite(x) && std::isfinite(y) &&
                             x >= 0.0f && x <= 100.0f && y >= 0.0f && y <= 100.0f &&
-                            !title.empty())
+                            !title.empty() && title.length() <= 80 &&
+                            title.find('|') == std::string::npos)
                         {
+                            uint32 mapId = static_cast<uint32>(parsedMapId);
                             // The companion addon consumes this system message and
                             // translates it into TomTom:AddMFWaypoint().
                             handler.PSendSysMessage(
