@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: LLM Guide TomTom
+## Notes: Automatically places a TomTom waypoint for verified Azeroth Guide destinations.
+## Dependencies: TomTom
+## Version: 0.1.0
+
+LLMGuideTomTom.lua
