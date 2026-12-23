@@ -24,6 +24,7 @@
 #include "WorldSession.h"
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <fstream>
 #include <limits>
 #include <sstream>
@@ -1972,7 +1973,59 @@ private:
         const uint32 maxLen = sLLMGuideConfig->GetMaxResponseLength();
         ChatHandler handler(player->GetSession());
 
-        std::string normalizedResponse = NormalizeGuideText(response);
+        std::string responseWithMetadata = response;
+        bool waypointSent = false;
+        const std::string markerPrefix = "[[agwaypoint:";
+        size_t markerPos = responseWithMetadata.find(markerPrefix);
+        while (markerPos != std::string::npos)
+        {
+            size_t markerEnd = responseWithMetadata.find("]]", markerPos);
+            if (markerEnd == std::string::npos)
+                break;
+
+            std::string payload = responseWithMetadata.substr(
+                markerPos + markerPrefix.length(),
+                markerEnd - markerPos - markerPrefix.length());
+            responseWithMetadata.erase(markerPos, markerEnd + 2 - markerPos);
+
+            if (!waypointSent && sLLMGuideConfig->IsAutoWaypointEnabled())
+            {
+                try
+                {
+                    size_t first = payload.find(':');
+                    size_t second = first == std::string::npos ? first : payload.find(':', first + 1);
+                    size_t third = second == std::string::npos ? second : payload.find(':', second + 1);
+                    if (first != std::string::npos && second != std::string::npos &&
+                        third != std::string::npos)
+                    {
+                        uint32 mapId = static_cast<uint32>(std::stoul(payload.substr(0, first)));
+                        float x = std::stof(payload.substr(first + 1, second - first - 1));
+                        float y = std::stof(payload.substr(second + 1, third - second - 1));
+                        std::string title = payload.substr(third + 1);
+
+                        if (mapId > 0 && std::isfinite(x) && std::isfinite(y) &&
+                            x >= 0.0f && x <= 100.0f && y >= 0.0f && y <= 100.0f &&
+                            !title.empty())
+                        {
+                            // The companion addon consumes this system message and
+                            // translates it into TomTom:AddMFWaypoint().
+                            handler.PSendSysMessage(
+                                "AGWAYPOINT|{}|{:.1f}|{:.1f}|{}",
+                                mapId, x, y, title);
+                            waypointSent = true;
+                        }
+                    }
+                }
+                catch (std::exception const&)
+                {
+                    // Ignore malformed metadata; never infer a marker from prose.
+                }
+            }
+
+            markerPos = responseWithMetadata.find(markerPrefix, markerPos);
+        }
+
+        std::string normalizedResponse = NormalizeGuideText(responseWithMetadata);
 
         if (normalizedResponse.length() <= maxLen)
         {
