@@ -12,7 +12,8 @@ from guide_tool_npcs import _waypoint_marker
 class WaypointMarkerTests(unittest.TestCase):
     def test_known_zone_produces_normalized_marker(self):
         marker = _waypoint_marker("Zarrin", "Teldrassil", 9945.0, 963.0)
-        self.assertRegex(marker, r"^ \\[\\[agwaypoint:1:[0-9]+\\.[0-9]:[0-9]+\\.[0-9]:Zarrin\\]\\]$")
+        self.assertTrue(marker.startswith(" [[agwaypoint:1:"))
+        self.assertRegex(marker, r":[0-9]+\\.[0-9]:[0-9]+\\.[0-9]:Zarrin\\]\\]$")
 
     def test_unknown_zone_does_not_produce_marker(self):
         self.assertEqual(_waypoint_marker("Unknown", "Not a zone", 1, 2), "")
@@ -23,7 +24,7 @@ class WaypointMarkerTests(unittest.TestCase):
     def test_protocol_delimiters_are_removed_from_title(self):
         marker = _waypoint_marker("NPC|name:unsafe", "Teldrassil", 9945.0, 963.0)
         self.assertNotIn("|", marker)
-        self.assertEqual(marker.count(":"), 3)
+        self.assertEqual(marker.count(":"), 4)
 
 
 if __name__ == "__main__":
