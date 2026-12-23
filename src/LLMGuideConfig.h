@@ -17,6 +17,7 @@ public:
     void LoadConfig();
 
     bool IsEnabled() const { return _enabled; }
+    bool IsAutoWaypointEnabled() const { return _autoWaypointEnabled; }
     uint32 GetCooldownSeconds() const { return _cooldownSeconds; }
     uint32 GetPollIntervalMs() const { return _pollIntervalMs; }
     uint32 GetMaxResponseLength() const { return _maxResponseLength; }
@@ -28,6 +29,7 @@ private:
     ~LLMGuideConfig() = default;
 
     bool _enabled = false;
+    bool _autoWaypointEnabled = true;
     uint32 _cooldownSeconds = 10;
     uint32 _pollIntervalMs = 1000;
     uint32 _maxResponseLength = 800;
