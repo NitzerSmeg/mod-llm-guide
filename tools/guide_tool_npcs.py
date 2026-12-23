@@ -14,7 +14,7 @@ def _waypoint_marker(name, zone, world_x, world_y):
     if not zone_data or not map_coords:
         return ""
     safe_name = (str(name).replace(":", " ").replace("|", " ")
-                 .replace(chr(10), " ").replace(chr(13), " ").strip()[:80])
+                 .replace(chr(10), " ").replace(chr(13), " ").replace("[", " ").replace("]", " ").strip()[:80])
     return (f" [[agwaypoint:{zone_data[0]}:{map_coords[0]:.1f}:"
             f"{map_coords[1]:.1f}:{safe_name}]]")
 
