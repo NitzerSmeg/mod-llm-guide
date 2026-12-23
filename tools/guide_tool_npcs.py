@@ -539,12 +539,18 @@ class GuideToolNpcMixin:
                    if n.get('area_name') else "")
             coords = ""
             coord_zone = zone if zone_coords else self.default_zone
-            if coord_zone and n['pos_x'] and n['pos_y']:
+            waypoint_marker = ""
+            if coord_zone and n['pos_x'] is not None and n['pos_y'] is not None:
                 map_coords = world_to_map_coords(coord_zone, round(n['pos_x'], 1), round(n['pos_y'], 1))
-                if map_coords:
+                if map_coords and zone_coords:
+                    safe_name = str(n['npc_name']).replace(":", " ").replace("|", " ").replace("\\n", " ").strip()[:80]
+                    waypoint_marker = (
+                        f" [[agwaypoint:{zone_coords['map_id']}:"
+                        f"{map_coords[0]:.1f}:{map_coords[1]:.1f}:{safe_name}]]"
+                    )
                     coords = f" at {map_coords[0]}, {map_coords[1]}"
             npc_link = f"[[npc:{n['npc_entry']}:{n['npc_name']}]]"
-            result += f"- {npc_link}{title}{loc}{dist_str}{coords}\n"
+            result += f"- {npc_link}{title}{loc}{dist_str}{coords}{waypoint_marker}\\n"
         result += "\nIMPORTANT: Include the [[npc:...]] markers exactly as shown - they become colored NPC links!"
         return result
 
