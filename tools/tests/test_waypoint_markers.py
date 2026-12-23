@@ -13,7 +13,14 @@ class WaypointMarkerTests(unittest.TestCase):
     def test_known_zone_produces_normalized_marker(self):
         marker = _waypoint_marker("Zarrin", "Teldrassil", 9945.0, 963.0)
         self.assertTrue(marker.startswith(" [[agwaypoint:1:"))
-        self.assertRegex(marker, r":[0-9]+\\.[0-9]:[0-9]+\\.[0-9]:Zarrin\\]\\]$")
+        payload = marker.strip()[len("[[agwaypoint:"):-2]
+        map_id, x, y, name = payload.split(":", 3)
+        self.assertEqual(map_id, "1")
+        self.assertEqual(name, "Zarrin")
+        self.assertGreaterEqual(float(x), 0.0)
+        self.assertLessEqual(float(x), 100.0)
+        self.assertGreaterEqual(float(y), 0.0)
+        self.assertLessEqual(float(y), 100.0)
 
     def test_unknown_zone_does_not_produce_marker(self):
         self.assertEqual(_waypoint_marker("Unknown", "Not a zone", 1, 2), "")
