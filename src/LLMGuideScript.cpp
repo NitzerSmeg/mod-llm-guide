@@ -2003,7 +2003,7 @@ private:
                         float y = std::stof(payload.substr(second + 1, third - second - 1));
                         std::string title = payload.substr(third + 1);
 
-                        if (mapId > 0 && std::isfinite(x) && std::isfinite(y) &&
+                        if (mapId <= 10000 && std::isfinite(x) && std::isfinite(y) &&
                             x >= 0.0f && x <= 100.0f && y >= 0.0f && y <= 100.0f &&
                             !title.empty())
                         {
