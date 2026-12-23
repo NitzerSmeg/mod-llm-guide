@@ -25,6 +25,11 @@
 #
 LLMGuide.Enable = 0
 
+# Automatically set a TomTom waypoint when a response contains verified
+# structured destination metadata. Requires the LLMGuideTomTom client addon
+# and TomTom. Default: 1 (enabled).
+LLMGuide.AutoWaypoint = 1
+
 # Overall queue lifetime, including waiting for the bridge (worldserver).
 LLMGuide.QueueTimeoutSeconds = 300
 
