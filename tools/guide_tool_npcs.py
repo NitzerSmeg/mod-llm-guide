@@ -1,7 +1,22 @@
 """NPC and creature lookup domain for mod-llm-guide."""
 
-from zone_coordinates import world_to_map_coords
+from zone_coordinates import get_zone_coordinates, world_to_map_coords
 from guide_services import SERVICE_ALIASES, SERVICE_PATTERNS, resolve_service
+
+
+
+def _waypoint_marker(name, zone, world_x, world_y):
+    """Return a machine-readable marker only for a known WotLK zone."""
+    if not zone or world_x is None or world_y is None:
+        return ""
+    zone_data = get_zone_coordinates(zone)
+    map_coords = world_to_map_coords(zone, world_x, world_y)
+    if not zone_data or not map_coords:
+        return ""
+    safe_name = (str(name).replace(":", " ").replace("|", " ")
+                 .replace("\\n", " ").replace("\\r", " ").strip()[:80])
+    return (f" [[agwaypoint:{zone_data[0]}:{map_coords[0]:.1f}:"
+            f"{map_coords[1]:.1f}:{safe_name}]]")
 
 
 class GuideToolNpcMixin:
@@ -539,18 +554,14 @@ class GuideToolNpcMixin:
                    if n.get('area_name') else "")
             coords = ""
             coord_zone = zone if zone_coords else self.default_zone
-            waypoint_marker = ""
-            if coord_zone and n['pos_x'] is not None and n['pos_y'] is not None:
-                map_coords = world_to_map_coords(coord_zone, round(n['pos_x'], 1), round(n['pos_y'], 1))
-                if map_coords and zone_coords:
-                    safe_name = str(n['npc_name']).replace(":", " ").replace("|", " ").replace("\\n", " ").strip()[:80]
-                    waypoint_marker = (
-                        f" [[agwaypoint:{zone_coords['map_id']}:"
-                        f"{map_coords[0]:.1f}:{map_coords[1]:.1f}:{safe_name}]]"
-                    )
-                    coords = f" at {map_coords[0]}, {map_coords[1]}"
+            waypoint_marker = _waypoint_marker(
+                n['npc_name'], coord_zone, n['pos_x'], n['pos_y'])
+            if waypoint_marker:
+                map_coords = world_to_map_coords(
+                    coord_zone, round(n['pos_x'], 1), round(n['pos_y'], 1))
+                coords = f" at {map_coords[0]}, {map_coords[1]}"
             npc_link = f"[[npc:{n['npc_entry']}:{n['npc_name']}]]"
-            result += f"- {npc_link}{title}{loc}{dist_str}{coords}{waypoint_marker}\\n"
+            result += f"- {npc_link}{title}{loc}{dist_str}{coords}{waypoint_marker}\n"
         result += "\nIMPORTANT: Include the [[npc:...]] markers exactly as shown - they become colored NPC links!"
         return result
 
